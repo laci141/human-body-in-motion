@@ -15,3 +15,4 @@
 
 ### Fixed
 - The movement runs until the pause button is pressed: it no longer stays stopped after touching the timeline, changing the movement, or with reduced motion set in the system.
+- Elbow, knee, squat, tiptoe and push-up stood still after the first round while the timeline went on: every round now moves the body.

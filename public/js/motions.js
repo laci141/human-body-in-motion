@@ -187,6 +187,13 @@ export const MOTIONS = [
   },
 ];
 
+// The clock of the page never turns back: every movement but walking, which keeps
+// its distance, starts its next round here.
+for (const m of MOTIONS) if (m.T && m.id !== 'jaras') {
+  const once = m.pose;
+  m.pose = (body, t) => once(body, mod(t, m.T));
+}
+
 /** The point the camera looks at. */
 export function target(motion, body, pose) {
   const { at, follow } = motion.view;

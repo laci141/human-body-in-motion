@@ -53,6 +53,14 @@ test('movements name real structures, cover their whole time and loop without a 
   }
 });
 
+test('every round moves like the first one', () => {
+  for (const m of MOTIONS.filter(m => m.T)) for (const t of [.2, .45, .7].map(k => k * m.T)) {
+    const a = at(m, t).pose, moved = Math.max(...a.skin.flatMap((s, j) => s.map((v, k) => Math.abs(v - at(m, 0).pose.skin[j][k]))));
+    assert.ok(moved > .02, `${m.id} moves`);
+    for (const round of [1, 2, 60]) at(m, t + round * m.T).pose.skin.forEach((s, j) => s.forEach((v, k) => assert.ok(Math.abs(v - a.skin[j][k]) < 1e-6, `${m.id} round ${round}`)));
+  }
+});
+
 test('poses stay finite over the full range of the sliders', () => {
   for (const side of [4, 5]) {
     const free = Object.fromEntries(SLIDERS.map(s => [s[0], s[side]]));
