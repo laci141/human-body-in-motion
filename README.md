@@ -21,8 +21,8 @@ Interactive 3D animation (in Hungarian) of how muscles and tendons move the bone
 ## Controls
 
 - Drag to turn, wheel or pinch to zoom, right button or two fingers to pan.
-- Click a bone or muscle for its name, its job and its length; show only that one, or hide it.
-- Space: play or pause. Left and right arrow: step. 0: first view. Esc: close the card.
+- Click a bone or muscle: the left panel gives its name, job, length, attachments, nerve and a useful fact; show only that one, or hide it.
+- Space: play or pause; it runs until paused. Left and right arrow: jump. 0: first view. Esc: close the card.
 
 ## Change and run
 
@@ -38,7 +38,7 @@ There is no build step: `public/` is the source.
 - `js/model.js` unpacks the 2.8 MB model and refines it once (Loop subdivision) to about one million triangles, fewer on a phone.
 - `js/body.js` works out joints, muscle lengths, thickening at constant volume and the sliding of the belly, for any instant.
 - `js/renderer.js` and `js/shaders.js` do the skinning and drawing in WebGL 2, without libraries. Sharpness drops by itself on a slow device.
-- `js/motions.js` holds the movements, `js/names.js` the names, `js/main.js` the page.
+- `js/motions.js` holds the movements, `js/names.js` the names, `js/details.js` the descriptions, `js/main.js` the page.
 - `tools/export_web.py` packs the model from the files of the film pipeline, which is not part of this repository.
 
 Limits: this is a teaching model, not a medical device. Muscle lengths are computed. The muscle

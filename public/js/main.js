@@ -5,6 +5,7 @@ import { Body, deform } from './body.js';
 import { Renderer } from './renderer.js';
 import { MOTIONS, SLIDERS, freeStart, target } from './motions.js';
 import { describe } from './names.js';
+import { details } from './details.js';
 
 const $ = id => document.getElementById(id);
 const FOV = 27, SPEEDS = [1, .5, .25], SCALES = [1.5, 1.25, 1, .8, .65];
@@ -14,7 +15,7 @@ const params = new URLSearchParams(location.search);
 const small = params.has('lite') || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820);
 
 const ui = {
-  motion: MOTIONS[0], clock: 0, playing: !matchMedia('(prefers-reduced-motion:reduce)').matches, speed: 1,
+  motion: MOTIONS[0], clock: 0, playing: true, speed: 1,
   layer: 'focus', names: true, selected: -1, only: false, hidden: new Set(), free: { ...freeStart },
   cam: { az: 0, el: 0, zoom: 1, pan: [0, 0, 0] }, from: null, dirty: true,
 };
@@ -44,6 +45,7 @@ function choose(m, first = false) {
   ui.motion = m;
   if (same) return resetView();
   ui.clock = 0;
+  ui.playing = true; // only the pause button stops it
   ui.speed = m.rate || 1;
   ui.layer = 'focus';
   ui.selected = -1; ui.only = false; ui.hidden.clear();
@@ -97,6 +99,10 @@ function select(id) {
     card.querySelector('h2').textContent = d.hu;
     card.querySelector('.latin').textContent = d.la + (d.side ? ` · ${d.side} oldal` : '');
     card.querySelector('.use').textContent = d.what;
+    const more = details(model.meta.parts[id]);
+    card.querySelector('dl').replaceChildren(...more.rows.flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
+    card.querySelector('.note').textContent = more.note;
+    card.scrollTop = 0;
   }
   syncButtons();
 }
@@ -218,7 +224,7 @@ function resetView(jump = false) {
 
 /** Part of the window that no panel covers. */
 function freeArea() {
-  const W = innerWidth, H = innerHeight, head = $('head').getBoundingClientRect(), side = $('side').getBoundingClientRect(), bar = $('bar').getBoundingClientRect();
+  const W = innerWidth, H = innerHeight, head = $('head').getBoundingClientRect(), side = (phone.matches && ui.selected >= 0 ? $('card') : $('side')).getBoundingClientRect(), bar = $('bar').getBoundingClientRect();
   if (phone.matches && H > 520) return { left: 8, right: W - 8, top: head.bottom + 6, bottom: Math.min(side.top, bar.top) - 6 };
   return { left: head.right + 14, right: side.left - 14, top: 16, bottom: bar.top - 14 };
 }
@@ -279,10 +285,11 @@ function setupPointer() {
 }
 
 function setupControls() {
-  const step = d => { ui.playing = false; ui.clock = mod(ui.clock + d * ui.motion.T / 40, ui.motion.T); syncButtons(); };
+  const step = d => { ui.clock = mod(ui.clock + d * ui.motion.T / 40, ui.motion.T); syncButtons(); };
   const toggle = () => { ui.playing = !ui.playing; syncButtons(); };
   $('play').onclick = toggle;
-  $('seek').oninput = e => { ui.playing = false; ui.clock = Math.min(+e.target.value, ui.motion.T - 1e-4); syncButtons(); };
+  $('seek').oninput = e => { ui.held = true; ui.clock = Math.min(+e.target.value, ui.motion.T - 1e-4); ui.dirty = true; };
+  $('seek').onchange = () => { ui.held = false; ui.dirty = true; }; // goes on after a jump, unless paused
   $('speed').onclick = () => { ui.speed = SPEEDS[(SPEEDS.indexOf(ui.speed) + 1) % SPEEDS.length]; syncButtons(); };
   $('layers').onclick = e => { const l = e.target.dataset.layer; if (l) { ui.layer = l; ui.only = false; syncButtons(); } };
   $('names').onclick = () => { ui.names = !ui.names; syncButtons(); };
@@ -348,7 +355,7 @@ function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min((now - last) / 1000, .1), gapMs = now - last;
   last = now;
-  const running = ui.playing && ui.motion.T > 0;
+  const running = ui.playing && !ui.held && ui.motion.T > 0;
   if (!running && !ui.dirty) { count = slow = 0; return; }
   if (running) ui.clock += dt * ui.speed;
   ui.dirty = false;

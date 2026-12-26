@@ -6,6 +6,7 @@ import { normals, subdivide, unpack } from '../public/js/model.js';
 import { Body } from '../public/js/body.js';
 import { MOTIONS, SLIDERS, freeStart, gaitActivity } from '../public/js/motions.js';
 import { describe } from '../public/js/names.js';
+import { details } from '../public/js/details.js';
 
 const file = p => new URL(`../public/${p}`, import.meta.url);
 const meta = JSON.parse(readFileSync(file('assets/model.json'), 'utf8'));
@@ -32,6 +33,15 @@ test('every structure has a Hungarian and a Latin name', () => {
   for (const p of meta.parts) { const d = describe(p); assert.ok(d.hu && d.la && d.what, p.name); }
 });
 
+test('every structure has a description for the left panel', () => {
+  const face = p => p.name.startsWith('h:');
+  for (const p of meta.parts) {
+    const d = details(p);
+    assert.ok(d.note && d.rows.every(r => r[0] && r[1]), p.name);
+    if (p.kind === 'muscle' && !face(p)) assert.doesNotMatch(d.note, /^Mimikai/, p.name);
+  }
+});
+
 test('movements name real structures, cover their whole time and loop without a jump', () => {
   for (const m of MOTIONS) {
     for (const n of [...m.gauges.map(g => g[0]), ...m.labels, ...Object.keys(m.candidates || {})]) assert.ok(n in body.index, n);
@@ -56,9 +66,9 @@ test('the sentences on the page agree with the model', () => {
   assert.ok(longer('konyok', 'biceps_brachii_long_r', 0, 3.2) < -.2);
   assert.ok(longer('konyok', 'triceps_lateral_r', 0, 3.2) > .1);
   assert.ok(longer('terd', 'vastus_lateralis_r', 0, 3.2) > .1);
-  assert.ok(longer('guggolas', 'vastus_lateralis_r', 0, 3.1) > .1 && longer('guggolas', 'gluteus_maximus_r', 0, 3.1) > .1);
+  assert.ok(longer('guggolas', 'vastus_lateralis_r', 0, 2.7) > .1 && longer('guggolas', 'gluteus_maximus_r', 0, 2.7) > .1);
   assert.ok(longer('labujjhegy', 'gastrocnemius_medial_r', 0, 2.9) < -.04 && longer('labujjhegy', 'soleus_r', 0, 2.9) < -.04);
-  assert.ok(longer('fekvotamasz', 'triceps_lateral_r', 0, 2.15) > .1 && longer('fekvotamasz', 'pectoralis_major_clavicular_r', 0, 2.15) > .08);
+  assert.ok(longer('fekvotamasz', 'triceps_lateral_r', 0, 1.9) > .1 && longer('fekvotamasz', 'pectoralis_major_clavicular_r', 0, 1.9) > .08);
   assert.ok(gaitActivity('gastrocnemius_medial_r', .45) > .9 && gaitActivity('gastrocnemius_medial_r', .8) < .1);
   assert.ok(gaitActivity('tibialis_anterior_r', .8) > .9 && gaitActivity('vastus_lateralis_r', .04) > .9);
 });

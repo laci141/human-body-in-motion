@@ -57,13 +57,9 @@ function clipPose(clip, frame) {
 const kneeAngle = q => 2 * Math.acos(clamp(Math.abs(q.shin_r?.[3] ?? 1))) * 180 / Math.PI;
 const elbowAngle = q => 2 * Math.acos(clamp(Math.abs(q.forearm_r?.[3] ?? 1))) * 180 / Math.PI;
 
-const squatFrame = (body, t) => {
-  const y = body.meta.clips.squat.root.map(r => r[1]);
-  return keys([[0, 0], [.6, 0], [2.8, 1], [3.4, 1], [5.4, 0], [6, 0]], t) * y.indexOf(Math.min(...y));
-};
-const tiptoe = t => keys([[0, 0], [.6, 0], [2.4, 1], [3.4, 1], [5.4, 0], [6, 0]], t);
-const elbow = t => keys([[0, 8], [.5, 8], [3, 128], [3.6, 128], [6.4, 8], [7, 8]], t);
-const knee = t => keys([[0, 6], [.5, 6], [3, 112], [3.6, 112], [6.4, 6], [7, 6]], t);
+const tiptoe = t => keys([[0, 0], [.1, 0], [2.6, 1], [3.2, 1], [5.9, 0], [6, 0]], t);
+const elbow = t => keys([[0, 8], [.1, 8], [3, 128], [3.4, 128], [6.9, 8], [7, 8]], t);
+const knee = t => keys([[0, 6], [.1, 6], [3, 112], [3.4, 112], [6.9, 6], [7, 6]], t);
 
 /** What the free mode can move: [key, label, joint, movement, from, to]. */
 export const SLIDERS = [
@@ -109,18 +105,18 @@ export const MOTIONS = [
     pose(body, t) { const a = knee(t); return { q: body.dof({ thigh_r: { flexion: a * .35 }, shin_r: { flexion: a } }), root: [0, 0, 0] }; },
   },
   {
-    id: 'guggolas', tab: 'Guggolás', name: 'Guggolás', T: 6, rate: 1, colour: 'len', div: .26,
+    id: 'guggolas', tab: 'Guggolás', name: 'Guggolás', T: 5, rate: 1, colour: 'len', div: .26,
     view: { at: [0, .82, -.04], az: -68, el: 5, h: 1.86, w: 1.0 }, extent: 1.05, floor: 1,
     phases: [
-      [0, 3.1, 'Lefelé', 'A comb- és farizom megnyúlik, de közben fékez, hogy ne ess le. Ez az excentrikus munka.'],
-      [3.1, 6, 'Felfelé', 'Ugyanazok az izmok rövidülnek, és felnyomják a testet.'],
+      [0, 2.7, 'Lefelé', 'A comb- és farizom megnyúlik, de közben fékez, hogy ne ess le. Ez az excentrikus munka.'],
+      [2.7, 5, 'Felfelé', 'Ugyanazok az izmok rövidülnek, és felnyomják a testet.'],
     ],
     gauges: [['vastus_lateralis_r', 'Négyfejű combizom'], ['gluteus_maximus_r', 'Nagy farizom'], ['soleus_r', 'Gázlóizom']],
     labels: ['vastus_lateralis_r', 'gluteus_maximus_r', 'gastrocnemius_lateral_r', 'tibialis_anterior_r'],
     short: { vastus_lateralis_r: 'Négyfejű combizom', gastrocnemius_lateral_r: 'Lábikraizom' },
     focus: p => (soft(p) && (!LEG.test(p.name) || /iliotib/.test(p.name)) ? GHOST + .06 : 1),
     angle: (t, q) => `Térd: ${Math.round(kneeAngle(q))}°`,
-    pose: (body, t) => clipPose(body.meta.clips.squat, squatFrame(body, t)),
+    pose: (body, t) => clipPose(body.meta.clips.squat, t * 96 / 5),
   },
   {
     id: 'labujjhegy', tab: 'Lábujjhegy', name: 'Lábujjhegyre állás', T: 6, rate: 1, colour: 'len', div: .14,
@@ -160,18 +156,18 @@ export const MOTIONS = [
     },
   },
   {
-    id: 'fekvotamasz', tab: 'Fekvőtámasz', name: 'Fekvőtámasz', T: 3.3, rate: 1, colour: 'len', div: .22,
+    id: 'fekvotamasz', tab: 'Fekvőtámasz', name: 'Fekvőtámasz', T: 3, rate: 1, colour: 'len', div: .22,
     view: { at: [0, .26, .72], az: -58, el: 14, h: 1.0, w: 1.95 }, extent: 1.15, floor: 1,
     phases: [
-      [0, 2.15, 'Le', 'A tricepsz és a mellizom felső része megnyúlik, és közben fékezi a testet.'],
-      [2.15, 3.3, 'Fel', 'A mellizom befelé húzza a kart, a tricepsz kinyújtja a könyököt.'],
+      [0, 1.9, 'Le', 'A tricepsz és a mellizom felső része megnyúlik, és közben fékezi a testet.'],
+      [1.9, 3, 'Fel', 'A mellizom befelé húzza a kart, a tricepsz kinyújtja a könyököt.'],
     ],
     gauges: [['triceps_lateral_r', 'Tricepsz'], ['pectoralis_major_clavicular_r', 'Mellizom, felső rész']],
     labels: ['triceps_lateral_r', 'pectoralis_major_clavicular_r', 'deltoid_lateral_r'],
     short: { triceps_lateral_r: 'Tricepsz', pectoralis_major_clavicular_r: 'Nagy mellizom', deltoid_lateral_r: 'Deltaizom' },
     focus: p => (soft(p) && (LEG.test(p.name) || /iliotib/.test(p.name)) ? GHOST + .06 : 1),
     angle: (t, q) => `Könyök: ${Math.round(elbowAngle(q))}°`,
-    pose: (body, t) => clipPose(body.meta.clips.push_up, t * 30),
+    pose: (body, t) => clipPose(body.meta.clips.push_up, 8 + t * 30),
   },
   {
     id: 'szabad', tab: 'Te mozgatod', name: 'Te mozgatod', T: 0, colour: 'len', div: .22, free: true,
