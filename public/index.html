@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Így mozog az emberi test</title>
+<meta name="description" content="Forgatható 3D animáció: így mozgatják az izmok és az ínak a csontokat.">
+<meta name="theme-color" content="#0a1322">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="js/main.js">
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="Forgatható 3D test. Húzással forgatható, görgővel vagy két ujjal nagyítható, kattintással megnézhető egy izom vagy csont."></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="head">
+  <nav id="tabs" class="glass-panel" aria-label="Mozgások"></nav>
+  <section id="story" class="glass-panel" aria-live="polite">
+    <h1></h1>
+    <p id="phase"></p>
+    <p id="what"></p>
+  </section>
+</header>
+
+<aside id="side">
+  <section id="gauges" class="glass-panel">
+    <h2></h2>
+    <div id="rows"></div>
+    <div id="legend"></div>
+  </section>
+  <section id="card" class="glass-panel" hidden>
+    <button id="close" class="icon" aria-label="Bezárás"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2></h2>
+    <p class="latin"></p>
+    <p class="use"></p>
+    <div class="live"></div>
+    <div class="acts"><button id="only" aria-pressed="false">Csak ezt mutasd</button><button id="hide">Elrejtés</button></div>
+  </section>
+</aside>
+
+<footer id="bar" class="glass-panel">
+  <div id="sliders" hidden></div>
+  <div id="time">
+    <button id="play" class="icon" aria-label="Lejátszás"><svg viewBox="0 0 24 24"><path/></svg></button>
+    <div class="track"><div id="segs"></div><input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="A mozgás szakasza"></div>
+    <button id="speed" aria-label="Sebesség"></button>
+  </div>
+  <div id="tools">
+    <div id="layers" class="group" role="group" aria-label="Mi látszódjon">
+      <button data-layer="focus" aria-pressed="true">Fókusz</button><button data-layer="all" aria-pressed="false">Minden izom</button><button data-layer="bones" aria-pressed="false">Csontváz</button>
+    </div>
+    <button id="names" aria-pressed="true">Nevek</button>
+    <button id="back">Alapnézet</button>
+    <button id="show" hidden>Rejtettek vissza</button>
+    <button id="about">Forrás</button>
+  </div>
+</footer>
+
+<dialog id="info" class="glass-panel">
+  <h2>Így mozog az emberi test</h2>
+  <p>Húzd a képet a forgatáshoz, görgess vagy csippents a nagyításhoz. Két ujjal vagy jobb egérgombbal el is tolhatod. Kattints egy izomra vagy csontra, és kiírja a nevét.</p>
+  <p>Billentyűk: szóköz = lejátszás, balra és jobbra nyíl = léptetés, 0 = alapnézet.</p>
+  <p>Szemléltető modell, nem orvosi eszköz. Az izomhosszak számított értékek, a járásnál az izmok időzítése kerekített.</p>
+  <h3>Forrás és licenc</h3>
+  <ul>
+    <li><a href="https://github.com/robin38n/human-muscle-rig" target="_blank" rel="noopener">human-muscle-rig</a> © 2026 Robin Neubauer, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, a <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/" target="_blank" rel="noopener">BodyParts3D</a> alapján, © The Database Center for Life Science, CC BY 4.0</li>
+    <li><a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noopener">Écorché</a> / Z-Anatomy (csontváz és arcizmok), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+    <li>A modelleket átalakítottuk: összeillesztés, porc- és ínjelölés, meniszkuszok, tömörítés. Az itt használt 3D modell licence CC BY-SA 4.0.</li>
+  </ul>
+  <form method="dialog"><button autofocus>Rendben</button></form>
+</dialog>
+
+<div id="load"><div class="glass-panel"><b>Így mozog az emberi test</b><span id="note">Betöltés</span><i><u></u></i></div></div>
+<noscript><p style="position:fixed;inset:40% 0 auto;text-align:center">Az animációhoz JavaScript kell.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

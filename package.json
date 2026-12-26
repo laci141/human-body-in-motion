@@ -1,0 +1,11 @@
+{
+  "name": "human-body-in-motion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server public -c-1 -p 8080",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

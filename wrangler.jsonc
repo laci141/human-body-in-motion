@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker that only serves the page in public/.
+  "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
+  "name": "human-body-in-motion",
+  "compatibility_date": "2026-12-01",
+  // Public address: human-body-in-motion.laszlokasa6.workers.dev
+  "workers_dev": true,
+  "assets": { "directory": "./public" }
+}
